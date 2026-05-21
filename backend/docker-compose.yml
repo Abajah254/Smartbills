@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodbdata:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: smartbills
+
+  backend:
+    build: .
+    container_name: smartbills-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/smartbills
+      - NODE_ENV=development
+    depends_on:
+      - mongodb
+    # For production container, do not mount source. To use hot-reload in dev,
+    # run the backend locally with `npm run dev` instead of via compose.
+
+volumes:
+  mongodbdata:
